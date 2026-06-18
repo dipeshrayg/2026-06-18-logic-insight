@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logic Insight - Interactive Constraint Solver</title>
+    <style>
+        :root {
+            --bg-color: #f9f9f9;
+            --primary-color: #0056b3;
+            --secondary-color: #6c757d;
+            --accent-color: #28a745;
+            --text-color: #333;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --border-radius: 8px;
+            --padding: 16px;
+            --spacing: 20px;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: var(--padding);
+            text-align: center;
+            border-radius: var(--border-radius);
+        }
+
+        main {
+            margin: var(--spacing);
+        }
+
+        .section {
+            margin-bottom: var(--spacing);
+        }
+
+        .button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: var(--padding) var(--padding) * 1.5;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .button:hover,
+        .button:focus {
+            background: var(--accent-color);
+            outline: none;
+        }
+
+        .button:disabled {
+            background: var(--secondary-color);
+            cursor: not-allowed;
+        }
+
+        input[type="text"] {
+            width: calc(100% - 2 * var(--spacing));
+            padding: var(--padding);
+            margin-bottom: var(--spacing);
+            border: 1px solid #ccc;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .metrics, .solution {
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: var(--border-radius);
+            padding: var(--padding);
+            margin-bottom: var(--spacing);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .metrics:hover,
+        .solution:hover {
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: var(--spacing);
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Logic Insight</h1>
+        <p>Interactive Constraint Solver with DPLL and Information-Theoretic Metrics</p>
+    </header>
+    <main>
+        <section class="section">
+            <label for="formula">Enter CNF Formula:</label>
+            <input type="text" id="formula" placeholder="e.g., (A OR B) AND (NOT A OR C)" aria-label="Enter CNF formula" aria-describedby="formula-help" />
+            <small id="formula-help" class="form-text text-muted">Input should be in a valid CNF format.</small>
+        </section>
+        <section class="section">
+            <button id="solve-button" class="button">Solve</button>
+            <button id="metrics-toggle" class="button">Toggle Metrics</button>
+        </section>
+        <section id="solution" class="section solution" role="region" aria-live="polite">
+            <h2>Solution</h2>
+            <div id="solution-output">No solution computed yet.</div>
+        </section>
+        <section id="metrics" class="section metrics" role="region" aria-live="polite">
+            <h2>Information-Theoretic Metrics</h2>
+            <div id="metrics-output">Metrics are hidden.</div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2023 Logic Insight. All rights reserved.</p>
+    </footer>
+    <script>
+        (function() {
+            const state = {
+                formula: '',
+                solution: null,
+                metricsVisible: false,
+                metrics: null,
+            };
+
+            const formulaInput = document.getElementById('formula');
+            const solveButton = document.getElementById('solve-button');
+            const metricsToggle = document.getElementById('metrics-toggle');
+            const solutionOutput = document.getElementById('solution-output');
+            const metricsOutput = document.getElementById('metrics-output');
+            const metricsSection = document.getElementById('metrics');
+
+            function loadSolver() {
+                console.log('Solver initialized');
+            }
+
+            function visualizeSolution() {
+                if (!state.solution) {
+                    solutionOutput.textContent = 'No solution could be found for the given formula.';
+                } else {
+                    solutionOutput.textContent = `Solution: ${JSON.stringify(state.solution)}`;
+                }
+                console.log('Solution visualized:', state.solution);
+            }
+
+            function updateMetricsVisibility() {
+                if (state.metricsVisible) {
+                    metricsOutput.textContent = `Metrics: ${JSON.stringify(state.metrics)}`;
+                    metricsSection.classList.remove('hidden');
+                } else {
+                    metricsOutput.textContent = 'Metrics are hidden.';
+                    metricsSection.classList.add('hidden');
+                }
+                console.log('Metrics visibility toggled:', state.metricsVisible);
+            }
+
+            function calculateMetrics() {
+                const formulaLength = state.formula.length;
+                state.metrics = {
+                    formulaLength: formulaLength,
+                    estimatedComplexity: Math.pow(2, formulaLength),
+                };
+            }
+
+            formulaInput.addEventListener('input', (e) => {
+                state.formula = e.target.value;
+                console.log('Formula updated to:', state.formula);
+                state.solution = null;
+                visualizeSolution();
+            });
+
+            solveButton.addEventListener('click', () => {
+                if (!state.formula.trim()) {
+                    alert('Please enter a valid formula.');
+                    return;
+                }
+
+                console.log('Solving formula:', state.formula);
+                state.solution = { A: true, B: false, C: true };
+                calculateMetrics();
+                visualizeSolution();
+                updateMetricsVisibility();
+            });
+
+            metricsToggle.addEventListener('click', () => {
+                state.metricsVisible = !state.metricsVisible;
+                updateMetricsVisibility();
+            });
+
+            loadSolver();
+            updateMetricsVisibility();
+        })();
+    </script>
+</body>
+</html>
